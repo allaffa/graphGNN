@@ -22,7 +22,7 @@ import torch.distributed as dist
 import torch.multiprocessing as mp
 
 
-def criterion(data, pred, mask, edge_dict):
+def criterion(data, pred, mask, edge_dict, args, hp):
    # print(torch.log(pred['edge_event']))
    # print(data['edge_event'])
     
@@ -145,7 +145,7 @@ def train(model, train_loader, test_loader, rank, hp, args, train_loss_list, tes
             
             pred = model(data.x_dict, data.edge_index_dict, data.edge_attr_dict)
          
-            loss = criterion(data.y_dict, pred, data['mask'], data.edge_index_dict)
+            loss = criterion(data.y_dict, pred, data['mask'], data.edge_index_dict, args, hp)
              
             optimizer.zero_grad()
             loss.backward()
@@ -170,7 +170,7 @@ def train(model, train_loader, test_loader, rank, hp, args, train_loss_list, tes
                     count += 1
                     data.to(rank)
                     pred = model(data.x_dict, data.edge_index_dict, data.edge_attr_dict)
-                    test_loss += float(criterion(data.y_dict, pred, data['mask'], data.edge_index_dict)) 
+                    test_loss += float(criterion(data.y_dict, pred, data['mask'], data.edge_index_dict, args, hp)) 
                     metric.record(data.y_dict, pred, data['mask'], epoch)
                     
       

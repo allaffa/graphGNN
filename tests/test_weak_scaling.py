@@ -40,3 +40,19 @@ def test_summarize_rejects_invalid_timings():
     with pytest.raises(ValueError):
         weak_scaling.summarize({"1": [{"train": float("nan"), "validation": 0.03}]})
 
+
+
+def test_dist_train_criterion_uses_explicit_args():
+    """dist_train.criterion must not rely on a module-level `args` (set only under __main__)."""
+    import sys
+    import types
+
+    torch = pytest.importorskip("torch")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    dist_train = pytest.importorskip("dist_train")
+    assert not hasattr(dist_train, "args")
+    ones = lambda: torch.ones(3, 2)
+    target = {"joint": ones(), "grain": ones(), "edge": ones()}
+    mask = {"joint": ones(), "grain": ones(), "edge": ones()}
+    args = types.SimpleNamespace(model_type="regressor", edge_len=True)
+    assert float(dist_train.criterion(target, target, mask, None, args, None)) == 0.0
