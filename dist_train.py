@@ -153,7 +153,7 @@ def train(model, train_loader, test_loader, rank, hp, args, train_loss_list, tes
         _sync_for_timing(epoch_timings, rank)
         epoch_start = time.perf_counter()
         model.train()
-        train_loss, count = 0, 0
+        train_loss, count = torch.zeros((), device=rank), 0
         for data in train_loader:   
             data.to(rank)
             count += 1
@@ -166,9 +166,9 @@ def train(model, train_loader, test_loader, rank, hp, args, train_loss_list, tes
             loss.backward()
             optimizer.step()
             
-            train_loss += float(loss)
+            train_loss += loss.detach()
 
-        train_loss/=count
+        train_loss = float(train_loss)/count
         
         dist.barrier()
         _sync_for_timing(epoch_timings, rank)
