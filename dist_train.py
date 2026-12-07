@@ -73,8 +73,23 @@ def criterion(data, pred, mask, edge_dict, args, hp):
         
             return classifier(z, y.float()) #+ 100*regress_part
 
+# Frontier: each GCD's closest L3 region is 8 cores; the first core of each region is reserved for the OS.
+_FRONTIER_L3_BASE = {4: 0, 5: 8, 2: 16, 3: 24, 6: 32, 7: 40, 0: 48, 1: 56}
+
+
+def _bind_cpus_to_gpu(rank):
+    base = _FRONTIER_L3_BASE.get(rank)
+    if base is None or not hasattr(os, "sched_setaffinity"):
+        return
+    wanted = {core + offset for core in range(base + 1, base + 8) for offset in (0, 64)}
+    cores = wanted & os.sched_getaffinity(0)
+    if cores:
+        os.sched_setaffinity(0, cores)
+
+
 def dist_train(rank, world_size, model, train_list, test_list, hp, args, train_loss_list, test_loss_list,
                epoch_timings=None):
+    _bind_cpus_to_gpu(rank)
     os.environ['MASTER_ADDR'] = 'localhost'
     os.environ['MASTER_PORT'] = '12345'
     dist.init_process_group('nccl', rank=rank, world_size=world_size)
