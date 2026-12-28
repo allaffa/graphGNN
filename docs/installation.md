@@ -107,6 +107,17 @@ bash scripts/hpc/nersc/perlmutter/installation/install-cuda130.sh
 ```
 
 To activate the environment in a later shell, change to the repository root, load the same module stack and activate its Conda prefix:
+
+```sh
+cd /path/to/graphGNN
+module reset
+module load cpe/26.03 PrgEnv-gnu/8.7.0 craype-accel-nvidia80 cudatoolkit/13.0
+module load conda/Miniforge3-26.9.4-1
+conda activate "$PWD/GrainGNN-Installation-Perlmutter-CUDA130/graingnn_venv_cuda130"
+```
+
+As on Frontier, the environment sets `PYTHONNOUSERSITE=1` on activation, accepts `INSTALL_ROOT`, `VENV_PATH`, and `PYTHON_VERSION` overrides, and does not install HydraGNN's additional packages or optional PyG compiled extensions. Run the GPU smoke test inside a GPU allocation with `python scripts/check_gpu.py`.
+
 ## ALCF Aurora
 
 Aurora's Intel GPU (XPU) PyTorch build is provided by the ALCF `frameworks` module; it is not installed from pip. From the repository root on Aurora, run the installer. It loads `frameworks`, creates a Python venv at `GrainGNN-Installation-Aurora-XPU/graingnn_venv_xpu` with `--system-site-packages` so the frameworks PyTorch, NumPy, and mpi4py are inherited, then installs PyTorch Geometric and GrainGNN's core dependencies with the frameworks `torch` and `numpy` versions pinned:
@@ -120,14 +131,9 @@ To activate the environment in a later shell:
 ```sh
 cd /path/to/graphGNN
 module reset
-module load cpe/26.03 PrgEnv-gnu/8.7.0 craype-accel-nvidia80 cudatoolkit/13.0
-module load conda/Miniforge3-26.9.4-1
-conda activate "$PWD/GrainGNN-Installation-Perlmutter-CUDA130/graingnn_venv_cuda130"
-```
-
-As on Frontier, the environment sets `PYTHONNOUSERSITE=1` on activation, accepts `INSTALL_ROOT`, `VENV_PATH`, and `PYTHON_VERSION` overrides, and does not install HydraGNN's additional packages or optional PyG compiled extensions. Run the GPU smoke test inside a GPU allocation with `python scripts/check_gpu.py`.
 module load frameworks
 source "$PWD/GrainGNN-Installation-Aurora-XPU/graingnn_venv_xpu/bin/activate"
+export PYTHONNOUSERSITE=1
 ```
 
 The installer configures the ALCF proxy automatically when PyPI is not directly reachable (as on compute nodes), and accepts `INSTALL_ROOT`, `VENV_PATH`, `FRAMEWORKS_MODULE`, and `RECREATE_ENV=1` overrides. It does not install HydraGNN's additional packages (ADIOS2, DDStore, GPTL, and others) or optional PyG compiled extensions. Run the GPU smoke test inside a compute-node allocation with `python scripts/check_gpu.py --require-xpu`.
