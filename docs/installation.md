@@ -1,6 +1,6 @@
 # GrainGNN Installation
 
-Create one Python environment for GrainGNN on each machine. The laptop uses Python's `venv`; TACC uses Conda; Frontier and Lux use ROCm 7.2 Conda installers and Aurora uses the Intel XPU venv installer included in this repository. Follow only the section for the machine you are using.
+Create one Python environment for GrainGNN on each machine. The laptop uses Python's `venv`; TACC uses Conda; Frontier and Lux use ROCm 7.2 Conda installers, Perlmutter uses a CUDA 13.0 Conda installer, and Aurora uses the Intel XPU venv installer included in this repository. Follow only the section for the machine you are using.
 
 ## Laptop
 
@@ -24,7 +24,7 @@ Then install GrainGNN's PyTorch Geometric and scientific Python dependencies:
 ./install_dependencies.sh
 ```
 
-The script expects PyTorch to already be installed, so it will not replace a selected CPU, CUDA, or ROCm build. It installs only the core dependencies listed in `requirements-core.txt`; VTK is not included because it is only needed by the optional ExaCA VTK reader. Install it separately with `python -m pip install vtk` if using that reader.
+The script expects PyTorch to already be installed, so it will not replace a selected CPU, CUDA, or ROCm build. It installs only the core dependencies listed in `requirements-core.txt`.
 
 ## TACC Vista and Stampede3
 
