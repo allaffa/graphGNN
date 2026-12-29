@@ -68,14 +68,18 @@ def make_samples():
 
 
 def dataset_samples(path, count, seed):
-    """`count` distinct samples from a GrainGNN training pickle, chosen with a fixed seed."""
+    """`count` distinct samples from a GrainGNN training pickle, in a fixed seeded random order.
+
+    The order is kept (not sorted) so that every prefix is a random subset: the dataset is stored in blocks, and
+    sorting would give small GPU counts the earliest blocks and always reserve the last ones for validation.
+    """
     import pickle
 
     with open(path, "rb") as source:
         samples = pickle.load(source)
     if len(samples) < count:
         raise ValueError("{} has {} samples; the run needs {}".format(path, len(samples), count))
-    return [samples[index] for index in sorted(random.Random(seed).sample(range(len(samples)), count))]
+    return [samples[index] for index in random.Random(seed).sample(range(len(samples)), count)]
 
 
 def training_samples(world_size, config, pool=None):

@@ -58,15 +58,27 @@ def test_dist_train_criterion_uses_explicit_args():
     assert float(dist_train.criterion(target, target, mask, None, args, None)) == 0.0
 
 
-def test_dataset_samples_are_distinct_seeded_and_ordered(tmp_path):
+def test_dataset_samples_are_distinct_seeded_and_not_sorted(tmp_path):
     import pickle
 
     path = tmp_path / "dataset.pkl"
     path.write_bytes(pickle.dumps(list(range(100))))
     first = weak_scaling.dataset_samples(path, 10, seed=35)
     assert first == weak_scaling.dataset_samples(path, 10, seed=35)
-    assert first == sorted(set(first)) and len(first) == 10
+    assert len(set(first)) == 10
+    assert first != sorted(first)
     assert first != weak_scaling.dataset_samples(path, 10, seed=36)
+
+
+def test_dataset_prefixes_are_random_subsets_of_the_whole_file(tmp_path):
+    import pickle
+
+    path = tmp_path / "dataset.pkl"
+    path.write_bytes(pickle.dumps(list(range(1000))))
+    pool = weak_scaling.dataset_samples(path, 100, seed=35)
+    # A sorted pool would put every sample of a small GPU count in the first block of the file.
+    assert max(pool[:10]) > 500 and min(pool[:10]) < 500
+    assert pool[-weak_scaling.VALIDATION_SAMPLES:] != sorted(pool)[-weak_scaling.VALIDATION_SAMPLES:]
 
 
 def test_dataset_samples_reject_a_dataset_that_is_too_small(tmp_path):
